@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hydrogen Train Calculator - Group 5 / Transdev Germany</title>
+<style>
+:root{--bg:#f7f3ee;--card:#fff;--ink:#22160d;--mute:#6b5d51;--line:#e6dccf;--acc:#2a1a0e;--cream:#fcd9b6;--ok:#14532d;--bad:#7f1d1d}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 24px;background:linear-gradient(90deg,#3f2a15,#1f130a);color:var(--cream)}header h1{margin:0;font-size:24px;letter-spacing:.5px}header p{margin:4px 0 0;color:#fff;opacity:.9}
+.flow{max-width:1100px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.flow div{background:var(--acc);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;text-align:center}.flow b{color:var(--cream);display:block;font-size:11px}
+@media(max-width:800px){.flow{grid-template-columns:1fr}}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}section.wide{grid-column:1/-1}
+h2{margin:0 0 10px;font-size:16px}
+.row{display:grid;grid-template-columns:1fr 110px 92px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #f1ebe3}
+.row label{font-size:13px}.row small{display:block;color:var(--mute);font-size:11px}
+input{width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:right}
+.tag{font-size:10px;font-weight:700;border-radius:4px;padding:2px 5px;text-align:center}
+.SOURCED{background:#dbeafe;color:#1e3a8a}.ASSUMPTION{background:#fef3c7;color:#92400e}.FILL{background:#fee2e2;color:#991b1b}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.kpi{border:1px solid var(--line);border-radius:8px;padding:10px}
+.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--mute)}
+.verdict{margin-top:10px;padding:10px;border-radius:8px;font-weight:600}.ok{background:#dcfce7;color:var(--ok)}.no{background:#fee2e2;color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+tr.hl td{background:#fff4e6;font-weight:600}.note{color:var(--mute);font-size:12px;margin-top:8px}
+button{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+@media print{header{background:#fff;color:#000}button{display:none}}
+</style></head><body>
+<header><h1>Hydrogen Train Calculator</h1>
+<p>Hydrogen trains for Transdev Germany: cut emissions on non-electrified regional lines and stay competitive. Group 5, Innovation Management.</p></header>
+<main>
+<section><h2>Inputs</h2><div id="rows"></div>
+<p class="note">All inputs come from public sources, listed at the bottom. Results compare fuel cost and, for electrification, infrastructure cost only. Extra train cost, hydrogen station cost and public funding are not included because no public figure was found.</p>
+<button onclick="resetAll()">Reset to defaults</button> <button onclick="window.print()">Print</button></section>
+<section><h2>Result for the line, per year</h2><div class="kpis" id="kpis"></div><div id="verdict" class="verdict"></div><p class="note" id="elecline"></p></section>
+<section class="wide"><h2>Sensitivity: hydrogen price at the station</h2><table id="sens"></table>
+<p class="note">Highlighted row is the closest to your current input. </p></section>
+<section class="wide"><h2>Sources</h2><ul style="margin:0 0 0 18px;padding:0;font-size:13px;line-height:1.6">
+<li><a href="https://assets.new.siemens.com/siemens/assets/api/uuid:0ee7cb57-0d6d-4a82-950f-4440b4c37901/HQMOPR202504237156EN.pdf">Siemens: Suedostbayernbahn order, 3 Mireo Plus H trains</a></li>
+<li><a href="https://www.alstom.com/sites/alstom.com/files/2020/09/30/Rapport%20Waterstoftrein%20Groningen_EN.pdf">Alstom: hydrogen train test in Groningen (kg H2 per km)</a> and <a href="https://railroads.dot.gov/sites/fra.dot.gov/files/2023-06/Lessons%20Learned%20and%20Best%20Practices%20from%204+%20Years%20of%20Safe%20Operation%20of%20iLint%20Hydrogen%20Fueled%20Train%20in%20Germany.pdf">evb: 4+ years of iLint operation</a></li>
+<li><a href="https://www.alstom.com/alstom-coradia-ilint-distance-run">Alstom: 1 kg hydrogen replaces about 4.5 L diesel</a></li>
+<li><a href="https://www.bmv.de/SharedDocs/DE/Artikel/E/schiene-aktuell/kostenvergleich-streckenelektrifizierungen-versus-einsatz-alternative-antriebe.html">Federal transport ministry: electrification versus alternative drives (DB Netz cost per km)</a></li>
+<li><a href="https://www.fuel-prices.eu/Germany/09-11-2026/">fuel-prices.eu: German diesel price, 9 Nov 2026</a></li>
+<li><a href="https://www.eurotransport.de/fahrer/bkf-news/hylane-und-h2-mobility-machen-s-moeglich-wasserstoff-tanken-fuer-8-euro/">Eurotransport: hydrogen fleet price about 8 EUR/kg vs 15 EUR and more at pumps</a></li>
+<li><a href="https://www.zfk.de/mobilitaet/oepnv/bayern-testet-wasserstoff-zug">Bavaria hydrogen train trial (30 months)</a> and <a href="https://www.electrive.net/2022/03/22/bayern-plant-testbetrieb-von-h2-zug-fuer-2023/">electrive: Augsburg-Fuessen line, about 100 km</a></li>
+<li><a href="https://www.railwaygazette.com/traction-and-rolling-stock/baden-wurttemberg-rules-out-hydrogen-traction/62856.article">Railway Gazette: Baden-Wuerttemberg 30-year cost comparison</a></li>
+</ul><p class="note">Figures marked SOURCED are from these pages or derived from them. Distance per train per year and the diesel CO2 factor should be checked against Transdev data and the UBA rail inventory.</p></section>
+</main>
+<script>
+const DEF=[
+["trains","Trains on the line","trains",3,"SOURCED","Siemens order for Suedostbayernbahn: three 2-car Mireo Plus H trains (Siemens press release, Apr 2025)"],
+["km","Distance per train per year","km",50000,"SOURCED","Rough: Baden-Wuerttemberg 29.9 M train-km / 593 vehicles (our own division, 2023). Replace with Transdev data"],
+["len","Length of the line","track-km",100,"SOURCED","Augsburg-Buchloe-Fuessen is about 100 km, electrified at one end only (electrive, 2022)"],
+["dL","Diesel train consumption","L/km",1.125,"SOURCED","Derived: Alstom says 1 kg hydrogen replaces about 4.5 L diesel; 0.25 kg/km x 4.5 = 1.125 (forum rule of thumb: 1.2 L/km)"],
+["dP","Diesel price","EUR/L",2.25,"SOURCED","German average 9 Nov 2026: 2.253 EUR/L incl. taxes (EU Weekly Oil Bulletin). Rail operators may pay less"],
+["hK","Hydrogen train consumption","kg/km",0.25,"SOURCED","Alstom iLint: 0.20-0.24 kg/km (Groningen test), 0.25-0.30 (evb, Germany). Not yet measured for the Mireo Plus H"],
+["hP","Hydrogen price at the station","EUR/kg",15,"SOURCED","Public pumps in Germany 15 EUR/kg and more; fleet deal about 8 EUR/kg net (hylane / H2 Mobility, 2026)"],
+["co2","Diesel CO2 factor","kg CO2/L",2.676,"SOURCED","Standard diesel factor, not re-checked this week: verify in the UBA rail inventory"],
+["ec","Electrification cost","EUR/track-km",2500000,"SOURCED","DB Netz: 1.4 to 3.6 million EUR per km for single track, depending on terrain (federal transport ministry). Midpoint used"],
+["yrs","Years over which electrification is spread","years",30,"SOURCED","30-year cost window used in the Baden-Wuerttemberg hydrogen/electrification study"],
+];
+const S={};const el=id=>document.getElementById(id);
+function load(){DEF.forEach(d=>S[d[0]]=d[3]);}
+function build(){el('rows').innerHTML=DEF.map(d=>`<div class="row"><label for="i_${d[0]}">${d[1]} <small>${d[2]} - ${d[5]}</small></label><input id="i_${d[0]}" type="number" step="any" value="${S[d[0]]}" oninput="S.${d[0]}=parseFloat(this.value)||0;render()"><span class="tag ${d[4]}">${d[4]==='FILL'?'TEAM TO FILL':d[4]}</span></div>`).join('');}
+function resetAll(){load();build();render();}
+function calc(s,hp){
+ const tkm=s.trains*s.km;
+ const dTot=tkm*s.dL*s.dP, dCO2=tkm*s.dL*s.co2/1000;
+ const hTot=tkm*s.hK*hp;
+ const eTot=s.ec*s.len/Math.max(s.yrs,1);
+ const be=dTot/(tkm*s.hK);
+ const lenBE=s.ec>0?hTot*Math.max(s.yrs,1)/s.ec:0;
+ return{tkm,dTot,dCO2,hTot,gap:hTot-dTot,pct:(hTot/dTot-1)*100,eTot,be,lenBE,abate:dCO2>0?(hTot-dTot)/dCO2:0};
+}
+const eur=n=>Math.round(n).toLocaleString('en-GB')+' EUR';
+function render(){
+ const r=calc(S,S.hP);
+ el('kpis').innerHTML=
+ `<div class="kpi"><b>${eur(r.dTot)}</b><span>Diesel trains, fuel cost per year</span></div>
+  <div class="kpi"><b>${eur(r.hTot)}</b><span>Hydrogen trains, fuel cost per year</span></div>
+  <div class="kpi"><b>${(r.pct>=0?'+':'')+r.pct.toFixed(0)}%</b><span>Hydrogen vs diesel</span></div>
+  <div class="kpi"><b>${r.dCO2.toFixed(0)} t</b><span>CO2 avoided per year (exhaust only)</span></div>
+  <div class="kpi"><b>${r.be.toFixed(1)} EUR/kg</b><span>Hydrogen price needed to match diesel</span></div>
+  <div class="kpi"><b>${r.gap>0?Math.round(r.abate)+' EUR/t':'none'}</b><span>Cost of each tonne of CO2 avoided</span></div>
+  <div class="kpi"><b>${eur(r.eTot)}</b><span>Electrifying the line, infrastructure cost per year</span></div>
+  <div class="kpi"><b>${(S.ec*S.len/1e6).toFixed(0)+' M EUR'}</b><span>Up-front cost to electrify the line</span></div>`;
+ const v=el('verdict');
+ if(r.gap<=0){v.className='verdict ok';v.textContent='Competitive: hydrogen trains cost '+eur(-r.gap)+' less per year than diesel on this line.';}
+ else{v.className='verdict no';v.textContent='Not yet competitive: gap of '+eur(r.gap)+' per year. Closing it needs a hydrogen price near '+r.be.toFixed(1)+' EUR/kg.';}
+ el('elecline').textContent=(r.eTot>r.hTot?'Electrifying costs more than hydrogen fuel on this line':'Electrifying costs less than hydrogen fuel on this line')+' ('+eur(r.eTot)+' vs '+eur(r.hTot)+' per year). Electrification tends to win on busier lines (more trains share the cost of the wires). Break-even line length at these inputs: '+(r.lenBE>0?r.lenBE.toFixed(0)+' track-km':'n/a')+'.';
+ const prices=[6,8,10,12,14,16,18,20];
+ const near=prices.reduce((a,b)=>Math.abs(b-S.hP)<Math.abs(a-S.hP)?b:a);
+ el('sens').innerHTML='<tr><th>Hydrogen price (EUR/kg)</th><th>Hydrogen fuel per year</th><th>Diesel fuel per year</th><th>Gap vs diesel</th><th>Competitive?</th></tr>'+
+ prices.map(p=>{const x=calc(S,p);return `<tr class="${p===near?'hl':''}"><td>${p}</td><td>${eur(x.hTot)}</td><td>${eur(x.dTot)}</td><td>${(x.pct>=0?'+':'')+x.pct.toFixed(0)}%</td><td>${x.gap<=0?'Yes':'No'}</td></tr>`}).join('');
+}
+load();build();render();
+</script></body></html>
